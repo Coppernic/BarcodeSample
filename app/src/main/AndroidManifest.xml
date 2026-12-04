@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest package="fr.coppernic.sample.barcode"
-          xmlns:android="http://schemas.android.com/apk/res/android"
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
           android:sharedUserId="${sharedUserId}">
 
     <!-- android:sharedUserId="${sharedUserId}" -->
@@ -17,11 +16,14 @@
         android:theme="@style/AppTheme">
         <activity
             android:name=".BarcodeActivity"
+            android:exported="false"
             android:label="@string/app_name"
             android:theme="@style/AppTheme.NoActionBar"
             android:windowSoftInputMode="stateHidden">
         </activity>
-        <activity android:name="fr.coppernic.lib.splash.PermissionSplashScreen">
+        <activity
+            android:name="fr.coppernic.lib.splash.PermissionSplashScreen"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
 
@@ -33,6 +35,7 @@
         </activity>
         <activity
             android:name=".preferences.SettingsActivity"
+            android:exported="false"
             android:label="@string/title_activity_settings">
         </activity>
     </application>

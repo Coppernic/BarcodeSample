@@ -9,10 +9,10 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.preference.PreferenceManager;
-import android.support.annotation.NonNull;
-import android.support.annotation.Nullable;
-import android.support.v4.app.Fragment;
-import android.support.v4.content.ContextCompat;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.core.content.ContextCompat;
 import android.text.method.ScrollingMovementMethod;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -44,7 +44,7 @@ import fr.coppernic.sample.barcode.preferences.SettingsActivity;
 import fr.coppernic.sdk.barcode.BarcodeFactory;
 import fr.coppernic.sdk.barcode.BarcodeReader;
 import fr.coppernic.sdk.barcode.BarcodeReader.BarcodeListener;
-import fr.coppernic.sdk.barcode.BarcodeReader.ScanResult;
+import fr.coppernic.sdk.barcode.ScanResult;
 import fr.coppernic.sdk.barcode.BarcodeReaderType;
 import fr.coppernic.sdk.barcode.Symbol;
 import fr.coppernic.sdk.barcode.SymbolSetting;
@@ -55,8 +55,6 @@ import fr.coppernic.sdk.barcode.core.Parameter.ParamType;
 import fr.coppernic.sdk.power.PowerManager;
 import fr.coppernic.sdk.power.api.PowerListener;
 import fr.coppernic.sdk.power.api.peripheral.Peripheral;
-import fr.coppernic.sdk.power.impl.cizi.CiziPeripheral;
-import fr.coppernic.sdk.power.impl.cone.ConePeripheral;
 import fr.coppernic.sdk.power.impl.idplatform.IdPlatformPeripheral;
 import fr.coppernic.sdk.utils.core.CpcBytes;
 import fr.coppernic.sdk.utils.core.CpcResult.RESULT;
@@ -560,17 +558,10 @@ public class BarcodeFragment extends Fragment {
     }
 
     private Peripheral getPeripheralFromReaderFactory(BarcodeFactory bf){
-        if(CpcOs.isConeK()){
-            if(bf.getType() == BarcodeReaderType.OPTICON_MDI3100) {
-                peripheral = ConePeripheral.BARCODE_OPTICON_MDI3100_GPIO;
-            } else if (bf.getType() == BarcodeReaderType.HONEYWELL_N6603_DECODED){
-                peripheral = ConePeripheral.BARCODE_HONEYWELL_N6603DECODED_GPIO;
-            }
-        } else if (CpcOs.isIdPlatform()){
+        if (CpcOs.isIdPlatform()){
             peripheral = IdPlatformPeripheral.BARCODE;
-        } else if (CpcOs.isCizi()){
-            peripheral = CiziPeripheral.BARCODE_OPTICON_MDI3100_GPIO;
         }
+        // CpcCore has no barcode peripheral for Access: power() then only enables the views.
         return peripheral;
     }
 
