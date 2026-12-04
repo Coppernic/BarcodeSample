@@ -4,9 +4,13 @@ This application shows how to use barcode API on Coppernic's devices.
 
 ## Build
 
+Requirements: JDK 17 and Android SDK 34.
+
 ```sh
-./gradlew build
+./gradlew assembleDebug
 ```
+
+This sample targets **Access on Android 14** (`minSdk` 28, `targetSdk` 34).
 
 ## Quick start
 
@@ -16,42 +20,30 @@ This application shows how to use barcode API on Coppernic's devices.
 
 ```groovy
 repositories {
+    google()
     mavenCentral()
-    jcenter()
-    maven { url 'https://artifactory.coppernic.fr/artifactory/libs-release' }
+    maven { url 'https://nexus.coppernic.fr/repository/libs-release' }
+    // Needed by CpcCore (usb-serial-for-android)
+    maven { url 'https://jitpack.io' }
 }
-
-String barcode = '3.4.2'
 
 dependencies {
-    implementation "fr.coppernic.sdk.core:CpcCore:1.8.2"
-    implementation "fr.coppernic.sdk.cpcutils:CpcUtilsLib:6.18.0"
-    implementation "fr.coppernic.sdk.barcode:CpcBarcode:$barcode"
+    implementation 'fr.coppernic.sdk.core:CpcCore:4.0.4'
+    implementation 'fr.coppernic.sdk.cpcutils:CpcUtilsLib:6.21.0'
+    implementation 'fr.coppernic.sdk.barcode:BarcodeManager-access14Release:1.9.0'
 }
-
-// Special case for C-One²
-
-configurations.all {
-    if( name.startsWith("conen") ) {
-        resolutionStrategy.dependencySubstitution {
-            substitute module("fr.coppernic.sdk.barcode:CpcBarcode:$barcode") with module('fr.coppernic.lib.barcode:CpcBarcode-conen:1.2.0')
-        }
-    }
-}
-
 ```
 
-If you are compiling your application only for C-One², just add this
+**gradle.properties**
 
-```groovy
-    implementation "fr.coppernic.lib.barcode:CpcBarcode-conen:1.2.0"
+```properties
+android.useAndroidX=true
+# CpcUtilsLib still depends on the Support Library
+android.enableJetifier=true
 ```
 
-instead of this
-
-```groovy
-    implementation "fr.coppernic.sdk.barcode:CpcBarcode:$barcode"
-```
+`ScanResult` is now `fr.coppernic.sdk.barcode.ScanResult` (it was
+`fr.coppernic.sdk.barcode.BarcodeReader.ScanResult` in CpcBarcode 3.x).
 
 ### PowerMgmt
 
