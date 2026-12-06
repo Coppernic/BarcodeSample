@@ -418,8 +418,8 @@ public class BarcodeFragment extends Fragment {
         }
         // Override previous setting if connector is checked. Connector uses barcode service to handle barcode reader.
         // The advantage of that is that we do not need any particular permission to handle barcode reader. Service
-        // is holding permission for us.
-        if (sharedPreferences.getBoolean(SettingsActivity.KEY_USE_CONNECTOR, false)) {
+        // is holding permission for us. Enabled by default: on Access Android 14, direct access needs the system uid.
+        if (sharedPreferences.getBoolean(SettingsActivity.KEY_USE_CONNECTOR, true)) {
             factory.setType(BarcodeReaderType.CONNECTOR);
         }
         // Init power - we are looking for the reader chosen by the factory to get the good peripheral to power up.

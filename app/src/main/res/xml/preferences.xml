@@ -21,7 +21,7 @@
         android:title="@string/pref_barcode_bdt_title"
         />
     <CheckBoxPreference
-        android:defaultValue="false"
+        android:defaultValue="true"
         android:key="key_use_connector"
         android:summary="@string/barcode_use_connector_summary"
         android:title="@string/barcode_use_connector"/>

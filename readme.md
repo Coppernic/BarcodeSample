@@ -45,6 +45,13 @@ android.enableJetifier=true
 `ScanResult` is now `fr.coppernic.sdk.barcode.ScanResult` (it was
 `fr.coppernic.sdk.barcode.BarcodeReader.ScanResult` in CpcBarcode 3.x).
 
+### Access Android 14
+
+- The sample uses the **connector** by default (Settings > Use Connector): the
+  barcode service (`fr.coppernic.features.barcode.access14`) drives the reader.
+- Direct access to the reader requires the application to be signed with the
+  system key (`android.uid.system`).
+
 ### PowerMgmt
 
 To use power management, please read [this](https://coppernic.github.io/coppernic/2017/10/23/Power-Management.html)
