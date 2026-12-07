@@ -30,7 +30,7 @@ repositories {
 dependencies {
     implementation 'fr.coppernic.sdk.core:CpcCore:4.0.4'
     implementation 'fr.coppernic.sdk.cpcutils:CpcUtilsLib:6.21.0'
-    implementation 'fr.coppernic.sdk.barcode:BarcodeManager-access14Release:1.9.0'
+    implementation 'fr.coppernic.sdk.barcode:BarcodeClient-n6x03:2.0.2'
 }
 ```
 
