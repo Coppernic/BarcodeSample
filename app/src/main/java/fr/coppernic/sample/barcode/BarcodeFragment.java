@@ -9,10 +9,11 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.preference.PreferenceManager;
-import android.support.annotation.NonNull;
-import android.support.annotation.Nullable;
-import android.support.v4.app.Fragment;
-import android.support.v4.content.ContextCompat;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
+import androidx.fragment.app.Fragment;
+import androidx.core.content.ContextCompat;
 import android.text.method.ScrollingMovementMethod;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -28,23 +29,19 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.afollestad.materialdialogs.DialogAction;
-import com.afollestad.materialdialogs.MaterialDialog;
-
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.OnClick;
+import fr.coppernic.sample.barcode.databinding.DialogBinding;
+import fr.coppernic.sample.barcode.databinding.FragmentBarcodeBinding;
 import fr.coppernic.sample.barcode.preferences.SettingsActivity;
 import fr.coppernic.sdk.barcode.BarcodeFactory;
 import fr.coppernic.sdk.barcode.BarcodeReader;
 import fr.coppernic.sdk.barcode.BarcodeReader.BarcodeListener;
-import fr.coppernic.sdk.barcode.BarcodeReader.ScanResult;
+import fr.coppernic.sdk.barcode.ScanResult;
 import fr.coppernic.sdk.barcode.BarcodeReaderType;
 import fr.coppernic.sdk.barcode.Symbol;
 import fr.coppernic.sdk.barcode.SymbolSetting;
@@ -55,8 +52,6 @@ import fr.coppernic.sdk.barcode.core.Parameter.ParamType;
 import fr.coppernic.sdk.power.PowerManager;
 import fr.coppernic.sdk.power.api.PowerListener;
 import fr.coppernic.sdk.power.api.peripheral.Peripheral;
-import fr.coppernic.sdk.power.impl.cizi.CiziPeripheral;
-import fr.coppernic.sdk.power.impl.cone.ConePeripheral;
 import fr.coppernic.sdk.power.impl.idplatform.IdPlatformPeripheral;
 import fr.coppernic.sdk.utils.core.CpcBytes;
 import fr.coppernic.sdk.utils.core.CpcResult.RESULT;
@@ -71,47 +66,31 @@ public class BarcodeFragment extends Fragment {
     private static final String TAG = "BarcodeFragment";
     private static final int MY_PERMISSIONS_REQUEST_CAMERA = 42;
     private final Handler handler = new Handler();
-    @BindView(R.id.btnOpen)
     Button btnOpen;
-    @BindView(R.id.btnFirm)
     Button btnFirm;
-    @BindView(R.id.btnScan)
     Button btnScan;
-    @BindView(R.id.btnGetParam)
     Button btnGetParam;
-    @BindView(R.id.btnSetParam)
     Button btnSetParam;
-    @BindView(R.id.btnGetSym)
     Button btnGetSym;
-    @BindView(R.id.btnSetSym)
     Button btnSetSym;
-    @BindView(R.id.txtSetParam)
     EditText edtSetParam;
-    @BindView(R.id.spinnerSetParam)
     Spinner spinnerSetParam;
-    @BindView(R.id.spinnerGetParam)
     Spinner spinnerGetParam;
-    @BindView(R.id.spinnerGetSym)
     Spinner spinnerGetSym;
-    @BindView(R.id.spinnerSetSym)
     Spinner spinnerSetSym;
-    @BindView(R.id.checkGetParam)
     CheckBox checkGetParam;
-    @BindView(R.id.txtLog)
     TextView txtLog;
-    @BindView(R.id.checkGetSym)
     CheckBox checkGetSym;
-    @BindView(R.id.checkReloadAll)
     CheckBox checkGetAllSym;
-    @Nullable @BindView(R.id.switchSymEnable)
+    @Nullable
     Switch dialogSwitch;
-    @Nullable @BindView(R.id.edtPrefix)
+    @Nullable
     EditText dialogPrefix;
-    @Nullable @BindView(R.id.edtSuffix)
+    @Nullable
     EditText dialogSuffix;
-    @Nullable @BindView(R.id.edtMin)
+    @Nullable
     EditText dialogMin;
-    @Nullable @BindView(R.id.edtMax)
+    @Nullable
     EditText dialogMax;
     private SharedPreferences sharedPreferences;
     private BarcodeReader reader;
@@ -231,12 +210,42 @@ public class BarcodeFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.fragment_barcode, container, false);
+        FragmentBarcodeBinding binding = FragmentBarcodeBinding.inflate(inflater, container, false);
+        bindViews(binding);
+        return binding.getRoot();
+    }
+
+    private void bindViews(FragmentBarcodeBinding binding) {
+        btnOpen = binding.btnOpen;
+        btnFirm = binding.btnFirm;
+        btnScan = binding.btnScan;
+        btnGetParam = binding.btnGetParam;
+        btnSetParam = binding.btnSetParam;
+        btnGetSym = binding.btnGetSym;
+        btnSetSym = binding.btnSetSym;
+        edtSetParam = binding.txtSetParam;
+        spinnerSetParam = binding.spinnerSetParam;
+        spinnerGetParam = binding.spinnerGetParam;
+        spinnerGetSym = binding.spinnerGetSym;
+        spinnerSetSym = binding.spinnerSetSym;
+        checkGetParam = binding.checkGetParam;
+        txtLog = binding.txtLog;
+        checkGetSym = binding.checkGetSym;
+        checkGetAllSym = binding.checkReloadAll;
+
+        btnOpen.setOnClickListener(v -> onOpen());
+        btnScan.setOnClickListener(v -> onScan());
+        btnFirm.setOnClickListener(v -> getFirmware());
+        btnGetParam.setOnClickListener(v -> getParam());
+        btnSetParam.setOnClickListener(v -> setParam());
+        btnGetSym.setOnClickListener(v -> getSym());
+        btnSetSym.setOnClickListener(v -> setSym());
+        binding.btnGetAllSym.setOnClickListener(v -> getAllSym());
+        binding.btnClear.setOnClickListener(v -> clear());
     }
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        ButterKnife.bind(this, view);
         context = getContext();
 
         btnOpen.setEnabled(false); //will be enabled with the camera permission
@@ -323,7 +332,6 @@ public class BarcodeFragment extends Fragment {
         super.onDestroy();
     }
 
-    @OnClick(R.id.btnOpen)
     void onOpen() {
         if (reader != null && reader.isOpened()) {
             close();
@@ -332,7 +340,6 @@ public class BarcodeFragment extends Fragment {
         }
     }
 
-    @OnClick(R.id.btnScan)
     void onScan() {
         if (reader.isScanning()) {
             abortScan();
@@ -341,13 +348,11 @@ public class BarcodeFragment extends Fragment {
         }
     }
 
-    @OnClick(R.id.btnFirm)
     void getFirmware() {
         RESULT res = reader.getFirmware();
         showResError(res);
     }
 
-    @OnClick(R.id.btnGetParam)
     void getParam() {
         ParamType type = (ParamType) spinnerSetParam.getSelectedItem();
         if (type != null) {
@@ -356,7 +361,6 @@ public class BarcodeFragment extends Fragment {
         }
     }
 
-    @OnClick(R.id.btnSetParam)
     void setParam() {
         ParamType type = (ParamType) spinnerSetParam.getSelectedItem();
         String value = edtSetParam.getText().toString();
@@ -375,25 +379,21 @@ public class BarcodeFragment extends Fragment {
         }
     }
 
-    @OnClick(R.id.btnGetSym)
     void getSym() {
         String symName = (String) spinnerGetSym.getSelectedItem();
         getSym(symName, SymSettingState.GET);
     }
 
-    @OnClick(R.id.btnGetAllSym)
     void getAllSym() {
         RESULT res = reader.getAllSymbolSettings(checkGetAllSym.isChecked());
         showResError(res);
     }
 
-    @OnClick(R.id.btnSetSym)
     void setSym() {
         String symName = (String) spinnerSetSym.getSelectedItem();
         getSym(symName, SymSettingState.SET);
     }
 
-    @OnClick(R.id.btnClear)
     void clear() {
         txtLog.setText("");
     }
@@ -418,8 +418,8 @@ public class BarcodeFragment extends Fragment {
         }
         // Override previous setting if connector is checked. Connector uses barcode service to handle barcode reader.
         // The advantage of that is that we do not need any particular permission to handle barcode reader. Service
-        // is holding permission for us.
-        if (sharedPreferences.getBoolean(SettingsActivity.KEY_USE_CONNECTOR, false)) {
+        // is holding permission for us. Enabled by default: on Access Android 14, direct access needs the system uid.
+        if (sharedPreferences.getBoolean(SettingsActivity.KEY_USE_CONNECTOR, true)) {
             factory.setType(BarcodeReaderType.CONNECTOR);
         }
         // Init power - we are looking for the reader chosen by the factory to get the good peripheral to power up.
@@ -560,17 +560,10 @@ public class BarcodeFragment extends Fragment {
     }
 
     private Peripheral getPeripheralFromReaderFactory(BarcodeFactory bf){
-        if(CpcOs.isConeK()){
-            if(bf.getType() == BarcodeReaderType.OPTICON_MDI3100) {
-                peripheral = ConePeripheral.BARCODE_OPTICON_MDI3100_GPIO;
-            } else if (bf.getType() == BarcodeReaderType.HONEYWELL_N6603_DECODED){
-                peripheral = ConePeripheral.BARCODE_HONEYWELL_N6603DECODED_GPIO;
-            }
-        } else if (CpcOs.isIdPlatform()){
+        if (CpcOs.isIdPlatform()){
             peripheral = IdPlatformPeripheral.BARCODE;
-        } else if (CpcOs.isCizi()){
-            peripheral = CiziPeripheral.BARCODE_OPTICON_MDI3100_GPIO;
         }
+        // CpcCore has no barcode peripheral for Access: power() then only enables the views.
         return peripheral;
     }
 
@@ -594,27 +587,23 @@ public class BarcodeFragment extends Fragment {
     }
 
     private void showSetSymDialog(final SymbolSetting s) {
-        MaterialDialog.Builder builder = new MaterialDialog.Builder(getContext());
-        builder.title(s.getSymbol().getName())
-            .customView(R.layout.dialog, true)
-            .negativeText(android.R.string.cancel)
-            .onPositive(new MaterialDialog.SingleButtonCallback() {
-                @Override
-                public void onClick(@NonNull MaterialDialog materialDialog,
-                                    @NonNull DialogAction dialogAction) {
-                    configureSymbol(s);
-                }
-            })
-            .positiveText(android.R.string.ok);
-
-        MaterialDialog d = builder.build();
-        onDialogViewCreated(d.getCustomView(), s);
-        dialog = d;
+        DialogBinding dialogBinding = DialogBinding.inflate(getLayoutInflater());
+        onDialogViewCreated(dialogBinding, s);
+        dialog = new AlertDialog.Builder(requireContext())
+            .setTitle(s.getSymbol().getName())
+            .setView(dialogBinding.getRoot())
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(android.R.string.ok, (d, which) -> configureSymbol(s))
+            .create();
         dialog.show();
     }
 
-    private void onDialogViewCreated(View v, SymbolSetting setting) {
-        ButterKnife.bind(this, v);
+    private void onDialogViewCreated(DialogBinding dialogBinding, SymbolSetting setting) {
+        dialogSwitch = dialogBinding.switchSymEnable;
+        dialogPrefix = dialogBinding.edtPrefix;
+        dialogSuffix = dialogBinding.edtSuffix;
+        dialogMin = dialogBinding.edtMin;
+        dialogMax = dialogBinding.edtMax;
         dialogSwitch.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
